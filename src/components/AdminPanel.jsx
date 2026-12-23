@@ -267,16 +267,6 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
       status === 'accepted' ? 'Inquiry accepted!' : 'Inquiry rejected!'
     );
 
-  const handleSaveReply = async (msg) => {
-    if (!replyDraft.trim()) {
-      notify('Please type a reply first', true);
-      return;
-    }
-    await handleMessagePatch(msg.id, { replyText: replyDraft.trim(), read: true }, 'Reply saved in MongoDB!');
-    setReplyOpenId(null);
-    setReplyDraft('');
-  };
-
   const handleDeleteMsg = async (id) => {
     try {
       await adminDeleteMessage(token, id);
@@ -1402,44 +1392,49 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
                                 ? 'bg-red-500/15 border-red-500/40 text-red-300'
                                 : 'bg-amber-500/15 border-amber-500/40 text-amber-300';
                             const isReplying = replyOpenId === m.id;
+                            const replySubject = `Re: ${m.service || 'Project Inquiry'}`;
+                            const replyBody = replyDraft || `Hi ${m.name},\n\n`;
+                            const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                              m.email
+                            )}&su=${encodeURIComponent(replySubject)}&body=${encodeURIComponent(
+                              replyBody
+                            )}`;
                             const mailtoUrl = `mailto:${encodeURIComponent(
                               m.email
                             )}?subject=${encodeURIComponent(
-                              `Re: ${m.service || 'Project Inquiry'}`
-                            )}&body=${encodeURIComponent(
-                              replyDraft || m.replyText || `Hi ${m.name},\n\n`
-                            )}`;
+                              replySubject
+                            )}&body=${encodeURIComponent(replyBody)}`;
 
                             return (
                               <div
                                 key={m.id}
-                                className={`p-4 border space-y-3 ${
+                                className={`p-4 sm:p-5 border space-y-3 ${
                                   m.read
                                     ? 'bg-black/60 border-white/10'
                                     : 'bg-[#140a06] border-[#d9460f]/50'
                                 }`}
                               >
                                 <div className="flex flex-wrap items-start justify-between gap-2">
-                                  <div>
+                                  <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
                                       <p className="font-display font-bold uppercase text-sm text-white">
                                         {m.name}
                                       </p>
-                                      <span className="text-[11px] font-normal text-white/50">
-                                        ({m.email})
-                                      </span>
                                       <span
                                         className={`px-2 py-0.5 text-[9px] font-mono uppercase border ${statusCls}`}
                                       >
                                         {status}
                                       </span>
                                     </div>
+                                    <p className="text-xs text-[#f4f4f0]/75 break-all mt-0.5">
+                                      {m.email}
+                                    </p>
                                     <p className="text-[10px] font-mono uppercase text-[#d9460f] mt-1">
                                       {m.service} • {new Date(m.createdAt).toLocaleString()}
                                     </p>
                                   </div>
 
-                                  <div className="flex items-center gap-1.5">
+                                  <div className="flex items-center gap-1.5 shrink-0">
                                     <button
                                       onClick={() => handleToggleRead(m)}
                                       className="p-1.5 border border-white/15 hover:border-[#d9460f]"
@@ -1461,72 +1456,70 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
                                   </div>
                                 </div>
 
-                                <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed whitespace-pre-line">
+                                <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed whitespace-pre-line break-words">
                                   {m.message}
                                 </p>
 
-                                {m.replyText && !isReplying && (
-                                  <div className="p-3 bg-white/[0.04] border-l-2 border-[#d9460f] text-xs text-white/80">
-                                    <p className="text-[10px] font-mono uppercase text-[#d9460f] mb-1">
-                                      Saved Reply{' '}
-                                      {m.repliedAt
-                                        ? `• ${new Date(m.repliedAt).toLocaleString()}`
-                                        : ''}
-                                    </p>
-                                    <p className="whitespace-pre-line">{m.replyText}</p>
-                                  </div>
-                                )}
+                                {/* Action Buttons based on Status */}
+                                <div className="flex flex-wrap items-center gap-2 pt-2.5 border-t border-white/10">
+                                  {status === 'pending' && (
+                                    <>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSetStatus(m, 'accepted')}
+                                        className="flex-1 sm:flex-none justify-center px-3.5 py-2 text-[11px] font-display font-bold uppercase tracking-wider border border-emerald-500/50 text-emerald-300 hover:bg-emerald-600 hover:text-white flex items-center gap-1.5 transition-colors"
+                                      >
+                                        <Check className="w-3.5 h-3.5" /> Accept
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSetStatus(m, 'rejected')}
+                                        className="flex-1 sm:flex-none justify-center px-3.5 py-2 text-[11px] font-display font-bold uppercase tracking-wider border border-red-500/50 text-red-300 hover:bg-red-600 hover:text-white flex items-center gap-1.5 transition-colors"
+                                      >
+                                        <Ban className="w-3.5 h-3.5" /> Reject
+                                      </button>
+                                    </>
+                                  )}
 
-                                {/* Action Buttons: Accept / Reject / Reply / Delete */}
-                                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSetStatus(m, 'accepted')}
-                                    className={`px-3 py-1.5 text-[10px] font-display font-bold uppercase tracking-wider border flex items-center gap-1 transition-colors ${
-                                      status === 'accepted'
-                                        ? 'bg-emerald-600 border-emerald-500 text-white'
-                                        : 'border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white'
-                                    }`}
-                                  >
-                                    <Check className="w-3 h-3" /> Accept
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSetStatus(m, 'rejected')}
-                                    className={`px-3 py-1.5 text-[10px] font-display font-bold uppercase tracking-wider border flex items-center gap-1 transition-colors ${
-                                      status === 'rejected'
-                                        ? 'bg-red-600 border-red-500 text-white'
-                                        : 'border-red-500/40 text-red-300 hover:bg-red-600 hover:text-white'
-                                    }`}
-                                  >
-                                    <Ban className="w-3 h-3" /> Reject
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      if (isReplying) {
-                                        setReplyOpenId(null);
-                                        setReplyDraft('');
-                                      } else {
-                                        setReplyOpenId(m.id);
-                                        setReplyDraft(m.replyText || '');
-                                      }
-                                    }}
-                                    className="px-3 py-1.5 text-[10px] font-display font-bold uppercase tracking-wider border border-[#d9460f]/50 text-[#d9460f] hover:bg-[#d9460f] hover:text-white flex items-center gap-1 transition-colors"
-                                  >
-                                    <Reply className="w-3 h-3" /> {isReplying ? 'Cancel' : 'Reply'}
-                                  </button>
+                                  {status === 'accepted' && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (isReplying) {
+                                          setReplyOpenId(null);
+                                          setReplyDraft('');
+                                        } else {
+                                          setReplyOpenId(m.id);
+                                          setReplyDraft('');
+                                        }
+                                      }}
+                                      className="flex-1 sm:flex-none justify-center px-4 py-2 text-[11px] font-display font-bold uppercase tracking-wider bg-[#d9460f] hover:bg-[#e0470b] text-white flex items-center gap-1.5 transition-colors"
+                                    >
+                                      <Reply className="w-3.5 h-3.5" />
+                                      {isReplying ? 'Close Reply' : 'Reply'}
+                                    </button>
+                                  )}
+
                                   <button
                                     type="button"
                                     onClick={() => handleDeleteMsg(m.id)}
-                                    className="px-3 py-1.5 text-[10px] font-display font-bold uppercase tracking-wider border border-white/15 text-white/60 hover:border-red-500 hover:text-red-400 flex items-center gap-1 transition-colors ml-auto"
+                                    className="px-3.5 py-2 text-[11px] font-display font-bold uppercase tracking-wider border border-white/15 text-white/60 hover:border-red-500 hover:text-red-400 flex items-center justify-center gap-1.5 transition-colors sm:ml-auto"
                                   >
-                                    <Trash2 className="w-3 h-3" /> Delete
+                                    <Trash2 className="w-3.5 h-3.5" /> Delete
                                   </button>
                                 </div>
 
-                                {isReplying && (
-                                  <div className="pt-2 space-y-2">
+                                {/* Responsive Gmail Reply Box (shown only for accepted inquiries) */}
+                                {status === 'accepted' && isReplying && (
+                                  <div className="pt-3 border-t border-white/10 space-y-2.5">
+                                    <div className="px-3 py-2 bg-white/[0.04] border border-white/10 text-xs flex flex-wrap items-center gap-1.5">
+                                      <span className="text-[10px] font-mono uppercase text-[#d9460f]">
+                                        To:
+                                      </span>
+                                      <span className="text-white font-medium break-all">
+                                        {m.email}
+                                      </span>
+                                    </div>
                                     <textarea
                                       rows={3}
                                       value={replyDraft}
@@ -1534,19 +1527,20 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
                                       placeholder={`Write your reply to ${m.name}...`}
                                       className={inputCls}
                                     />
-                                    <div className="flex flex-wrap gap-2">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleSaveReply(m)}
-                                        className="px-4 py-2 bg-[#d9460f] hover:bg-[#e0470b] text-white text-[10px] font-display font-bold uppercase tracking-wider"
+                                    <div className="flex flex-col sm:flex-row gap-2">
+                                      <a
+                                        href={gmailUrl}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        className="w-full sm:w-auto justify-center px-5 py-2.5 bg-[#d9460f] hover:bg-[#e0470b] text-white text-[11px] font-display font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
                                       >
-                                        Save Reply to MongoDB
-                                      </button>
+                                        <Mail className="w-3.5 h-3.5" /> Open in Gmail
+                                      </a>
                                       <a
                                         href={mailtoUrl}
-                                        className="px-4 py-2 border border-white/20 hover:border-[#d9460f] text-white text-[10px] font-display font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
+                                        className="w-full sm:w-auto justify-center px-5 py-2.5 border border-white/20 hover:border-[#d9460f] text-white text-[11px] font-display font-bold uppercase tracking-wider inline-flex items-center gap-2 transition-colors"
                                       >
-                                        <Mail className="w-3 h-3" /> Open in Email App
+                                        <Mail className="w-3.5 h-3.5" /> Open in Email App
                                       </a>
                                     </div>
                                   </div>
