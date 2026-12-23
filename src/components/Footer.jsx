@@ -52,9 +52,10 @@ export default function Footer({ profile, media, headings = {}, onOpenContact, o
           {/* Glowing red/orange silhouette circle in center */}
           <div className="absolute w-20 h-20 sm:w-24 sm:h-24 rounded-full overflow-hidden ring-2 ring-[#d9460f]/80 shadow-[0_0_40px_rgba(217,70,15,0.6)]">
             <MediaDisplay
-              src={media?.menuPortrait || '/images/menu-portrait.jpg'}
+              src={media?.menuPortrait || '/images/portrait-orange.jpg'}
+              fallback="/images/portrait-orange.jpg"
               alt="Contact Harsh Raj"
-              className="w-full h-full object-cover scale-125 group-hover:scale-110 transition-transform duration-500"
+              className="w-full h-full object-cover object-top scale-125 group-hover:scale-110 transition-transform duration-500"
             />
           </div>
         </motion.button>

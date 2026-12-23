@@ -7,6 +7,7 @@ export function isVideoUrl(url = '') {
 export default function MediaDisplay({
   src,
   poster,
+  fallback = '/images/portrait-orange.jpg',
   alt = '',
   className = '',
   controls = false,
@@ -29,5 +30,16 @@ export default function MediaDisplay({
       />
     );
   }
-  return <img src={src || poster} alt={alt} className={className} />;
+  return (
+    <img
+      src={src || poster}
+      alt={alt}
+      className={className}
+      onError={(e) => {
+        if (fallback && !e.currentTarget.src.endsWith(fallback)) {
+          e.currentTarget.src = fallback;
+        }
+      }}
+    />
+  );
 }

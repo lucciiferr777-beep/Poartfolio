@@ -86,9 +86,10 @@ export default function MenuOverlay({ open, onClose, onNavigate, onOpenAdmin, pr
             >
               <div className="relative w-full max-w-[340px] sm:max-w-[400px] aspect-[3/4] overflow-hidden bg-[#120402] shadow-[0_30px_90px_rgba(217,70,15,0.28)]">
                 <MediaDisplay
-                  src={media?.menuPortrait || '/images/menu-portrait.jpg'}
+                  src={media?.menuPortrait || '/images/portrait-orange.jpg'}
+                  fallback="/images/portrait-orange.jpg"
                   alt="Harsh Raj Creative Portrait"
-                  className="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                  className="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
               </div>
