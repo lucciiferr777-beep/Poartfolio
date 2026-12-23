@@ -10,6 +10,8 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import {
+  initStore,
+  getDbMode,
   getPortfolio,
   updatePortfolio,
   portfolioUpdateSchema,
@@ -163,7 +165,12 @@ function requireAdmin(req, res, next) {
 
 // Health check
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'harsh-raj-portfolio-api', timestamp: new Date().toISOString() });
+  res.json({
+    status: 'ok',
+    service: 'harsh-raj-portfolio-api',
+    database: getDbMode(),
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // PUBLIC: Fetch full dynamic portfolio data
@@ -346,13 +353,16 @@ app.use((err, _req, res, _next) => {
 });
 
 async function start() {
-  await ensureAdminSeeded();
-  app.listen(PORT, () => {
-    console.log(`✅ Harsh Raj Portfolio Server running at http://localhost:${PORT}`);
-    if (!process.env.ADMIN_INITIAL_PASSWORD) {
-      console.log('🔐 Default Admin: hraj70799@gmail.com | Password set in server/data/admin.json (HarshAdmin@2026 — change after login)');
-    }
-  });
+  try {
+    await initStore();
+    await ensureAdminSeeded();
+    app.listen(PORT, () => {
+      console.log(`✅ Harsh Raj Portfolio Server running at http://localhost:${PORT} [DB: ${getDbMode()}]`);
+    });
+  } catch (err) {
+    console.error('❌ Server startup aborted:', err.message);
+    process.exit(1);
+  }
 }
 
 start();

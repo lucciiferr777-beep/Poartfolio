@@ -1,9 +1,12 @@
 import fs from 'fs/promises';
 import path from 'path';
 import crypto from 'crypto';
+import dns from 'dns';
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import { fileURLToPath } from 'url';
 import { z } from 'zod';
+import { PortfolioModel, MessageModel, AdminModel } from './models.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,6 +15,55 @@ export const DATA_DIR = path.join(__dirname, 'data');
 const PORTFOLIO_PATH = path.join(DATA_DIR, 'portfolio.json');
 const MESSAGES_PATH = path.join(DATA_DIR, 'messages.json');
 const ADMIN_PATH = path.join(DATA_DIR, 'admin.json');
+
+let useMongo = false;
+
+export function getDbMode() {
+  return useMongo ? 'mongodb' : 'local-json';
+}
+
+export async function initStore() {
+  const uri = (process.env.MONGODB_URI || '').trim();
+  if (!uri) {
+    console.log('ℹ️ MONGODB_URI not set — using local JSON store.');
+    useMongo = false;
+    return 'local-json';
+  }
+
+  try {
+    try {
+      await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+    } catch (firstErr) {
+      if (/querySrv|ECONNREFUSED|ETIMEOUT|ENOTFOUND/i.test(firstErr.message)) {
+        console.log('ℹ️ Retrying MongoDB SRV lookup via public DNS (8.8.8.8, 1.1.1.1)...');
+        dns.setServers(['8.8.8.8', '1.1.1.1']);
+        await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+      } else {
+        throw firstErr;
+      }
+    }
+    useMongo = true;
+    console.log('🍃 MongoDB Atlas connected successfully!');
+
+    // Auto-seed portfolio document in MongoDB on first run if empty
+    const existing = await PortfolioModel.findById('main').lean();
+    if (!existing) {
+      const seedData = await readJson(PORTFOLIO_PATH, {});
+      await PortfolioModel.findByIdAndUpdate(
+        'main',
+        { _id: 'main', data: seedData },
+        { upsert: true, new: true }
+      );
+      console.log('🌱 Seeded initial portfolio data into MongoDB Atlas.');
+    }
+
+    await ensureAdminSeeded();
+    return 'mongodb';
+  } catch (err) {
+    console.error('❌ MongoDB connection failed:', err.message);
+    throw err;
+  }
+}
 
 // Simple in-process write mutex to prevent race conditions during atomic writes
 let writeQueue = Promise.resolve();
@@ -241,10 +293,49 @@ export const contactMessageSchema = z.object({
 });
 
 export async function getPortfolio() {
+  if (useMongo) {
+    const doc = await PortfolioModel.findById('main').lean();
+    if (doc?.data) return doc.data;
+    const seed = await readJson(PORTFOLIO_PATH, {});
+    await PortfolioModel.findByIdAndUpdate(
+      'main',
+      { _id: 'main', data: seed },
+      { upsert: true }
+    );
+    return seed;
+  }
   return readJson(PORTFOLIO_PATH, {});
 }
 
 export async function updatePortfolio(patch) {
+  if (useMongo) {
+    const doc = await PortfolioModel.findById('main').lean();
+    const current = doc?.data || (await readJson(PORTFOLIO_PATH, {}));
+    const updated = { ...current };
+    for (const [key, value] of Object.entries(patch)) {
+      if (value === undefined) continue;
+      if (
+        (key === 'profile' ||
+          key === 'media' ||
+          key === 'sectionHeadings' ||
+          key === 'sectionVisibility') &&
+        current[key] &&
+        typeof current[key] === 'object'
+      ) {
+        updated[key] = { ...current[key], ...value };
+      } else {
+        updated[key] = value;
+      }
+    }
+    updated.updatedAt = new Date().toISOString();
+    await PortfolioModel.findByIdAndUpdate(
+      'main',
+      { _id: 'main', data: updated },
+      { upsert: true, new: true }
+    );
+    return updated;
+  }
+
   return withWriteLock(async () => {
     const current = await readJson(PORTFOLIO_PATH, {});
     const updated = { ...current };
@@ -269,11 +360,31 @@ export async function updatePortfolio(patch) {
   });
 }
 
+function serializeMessage(doc) {
+  return {
+    id: String(doc._id),
+    name: doc.name,
+    email: doc.email,
+    service: doc.service,
+    message: doc.message,
+    read: Boolean(doc.read),
+    createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : doc.createdAt,
+  };
+}
+
 export async function getMessages() {
+  if (useMongo) {
+    const list = await MessageModel.find().sort({ createdAt: -1 }).limit(500).lean();
+    return list.map(serializeMessage);
+  }
   return readJson(MESSAGES_PATH, []);
 }
 
 export async function addMessage({ name, email, service, message }) {
+  if (useMongo) {
+    const created = await MessageModel.create({ name, email, service, message, read: false });
+    return serializeMessage(created);
+  }
   return withWriteLock(async () => {
     const list = await readJson(MESSAGES_PATH, []);
     const item = {
@@ -292,6 +403,11 @@ export async function addMessage({ name, email, service, message }) {
 }
 
 export async function markMessageRead(id, read = true) {
+  if (useMongo) {
+    if (!mongoose.isValidObjectId(id)) return null;
+    const updated = await MessageModel.findByIdAndUpdate(id, { read }, { new: true }).lean();
+    return updated ? serializeMessage(updated) : null;
+  }
   return withWriteLock(async () => {
     const list = await readJson(MESSAGES_PATH, []);
     const idx = list.findIndex((m) => m.id === id);
@@ -303,6 +419,11 @@ export async function markMessageRead(id, read = true) {
 }
 
 export async function deleteMessage(id) {
+  if (useMongo) {
+    if (!mongoose.isValidObjectId(id)) return false;
+    const deleted = await MessageModel.findByIdAndDelete(id).lean();
+    return Boolean(deleted);
+  }
   return withWriteLock(async () => {
     const list = await readJson(MESSAGES_PATH, []);
     const next = list.filter((m) => m.id !== id);
@@ -313,6 +434,25 @@ export async function deleteMessage(id) {
 }
 
 export async function ensureAdminSeeded() {
+  if (useMongo) {
+    const existing = await AdminModel.findById('primary-admin').lean();
+    if (existing?.email && existing?.passwordHash) return existing;
+    const email = (process.env.ADMIN_EMAIL || 'hraj70799@gmail.com').trim().toLowerCase();
+    const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || 'HarshAdmin@2026';
+    const passwordHash = await bcrypt.hash(initialPassword, 12);
+    const created = await AdminModel.findByIdAndUpdate(
+      'primary-admin',
+      {
+        _id: 'primary-admin',
+        email,
+        passwordHash,
+        mustChangePassword: !process.env.ADMIN_INITIAL_PASSWORD,
+      },
+      { upsert: true, new: true }
+    ).lean();
+    return created;
+  }
+
   const existing = await readJson(ADMIN_PATH, null);
   if (existing && existing.email && existing.passwordHash) {
     return existing;
@@ -340,6 +480,17 @@ export async function verifyAdmin(email, password) {
 }
 
 export async function updateAdminPassword(newPassword) {
+  if (useMongo) {
+    const admin = await ensureAdminSeeded();
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    const updated = await AdminModel.findByIdAndUpdate(
+      'primary-admin',
+      { email: admin.email, passwordHash, mustChangePassword: false },
+      { upsert: true, new: true }
+    ).lean();
+    return { email: updated.email };
+  }
+
   return withWriteLock(async () => {
     const admin = await ensureAdminSeeded();
     const passwordHash = await bcrypt.hash(newPassword, 12);
