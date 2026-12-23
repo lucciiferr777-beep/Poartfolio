@@ -52,7 +52,7 @@ export async function initStore() {
       await PortfolioModel.findByIdAndUpdate(
         'main',
         { _id: 'main', data: seedData },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
       console.log('🌱 Seeded initial portfolio data into MongoDB Atlas.');
     }
@@ -331,7 +331,7 @@ export async function updatePortfolio(patch) {
     await PortfolioModel.findByIdAndUpdate(
       'main',
       { _id: 'main', data: updated },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
     return updated;
   }
@@ -405,7 +405,7 @@ export async function addMessage({ name, email, service, message }) {
 export async function markMessageRead(id, read = true) {
   if (useMongo) {
     if (!mongoose.isValidObjectId(id)) return null;
-    const updated = await MessageModel.findByIdAndUpdate(id, { read }, { new: true }).lean();
+    const updated = await MessageModel.findByIdAndUpdate(id, { read }, { returnDocument: 'after' }).lean();
     return updated ? serializeMessage(updated) : null;
   }
   return withWriteLock(async () => {
@@ -448,7 +448,7 @@ export async function ensureAdminSeeded() {
         passwordHash,
         mustChangePassword: !process.env.ADMIN_INITIAL_PASSWORD,
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     ).lean();
     return created;
   }
@@ -486,7 +486,7 @@ export async function updateAdminPassword(newPassword) {
     const updated = await AdminModel.findByIdAndUpdate(
       'primary-admin',
       { email: admin.email, passwordHash, mustChangePassword: false },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     ).lean();
     return { email: updated.email };
   }

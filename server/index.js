@@ -74,6 +74,7 @@ const JWT_SECRET =
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 
 // Security headers via Helmet (safe for both HTTP localhost and HTTPS production)
 app.use(
@@ -96,11 +97,14 @@ app.use(
   })
 );
 
-// Strict CORS configuration
-const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
-  .split(',')
-  .map((o) => o.trim())
-  .filter(Boolean);
+// Strict CORS configuration (auto-allows Render's own URL too)
+const allowedOrigins = [
+  ...(process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
+  ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL.trim()] : []),
+];
 
 app.use(
   cors({
