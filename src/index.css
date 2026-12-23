@@ -1,0 +1,66 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    background-color: #060606;
+    color: #f4f4f0;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  /* Custom sleek scrollbar matching obsidian/vermilion aesthetic */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #060606;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2b2b2b;
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #d9460f;
+  }
+}
+
+.font-display-tight {
+  font-family: 'Inter Tight', sans-serif;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.font-script-accent {
+  font-family: 'Pinyon Script', 'Great Vibes', cursive;
+  font-weight: 400;
+}
+
+/* Subtle editorial film grain overlay */
+.noise-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  opacity: 0.035;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.35) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+
+/* Hide scrollbars for horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Print-friendly resume styling */
+@media print {
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+}

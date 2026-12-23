@@ -1,0 +1,575 @@
+{
+  "media": {
+    "heroBg": "/images/hero-bg.jpg",
+    "directorPortrait": "/images/portrait-orange.jpg",
+    "menuPortrait": "/uploads/fdcaa696-259e-472e-a588-66807a144c80.jpg",
+    "ctaThumb": "/images/service-flame.jpg"
+  },
+  "sectionHeadings": {
+    "navIndex": "INDEX",
+    "navMenu": "MENU",
+    "navClose": "CLOSE",
+    "menuHome": "HOME",
+    "menuAbout": "ABOUT ME",
+    "menuWorks": "WORKS",
+    "menuInsight": "INSIGHT",
+    "menuContact": "CONTACT",
+    "menuAdminBtn": "LOGIN / ADMIN CMS",
+    "menuHiWorld": "HI, WORLD",
+    "menuScript": "Creative Media, Design & Motion",
+    "menuFollowLabel": "FOLLOW & CONNECT",
+    "heroScrollCue": "Scroll for more",
+    "servicesHeading1": "MY ALL",
+    "servicesHeading2": "SERVICES",
+    "servicesScript": "From 2023 till now",
+    "servicesHoverHint": "Click to inquire →",
+    "seriesTitle1": "CREATIVE",
+    "seriesTitle2": "SERIES",
+    "insightsScript": "What drives me every morning",
+    "insightsTitle": "INSIGHTS!",
+    "worksScript": "See my latest",
+    "worksTitle": "SELECTED WORKS",
+    "worksHint": "Click any project for case study",
+    "worksBtn": "View Project",
+    "ctaLine1": "BACKED",
+    "ctaLine2": "DESIGN",
+    "ctaLine3": "THINKING",
+    "ctaButton": "Say hello!",
+    "notesLabel": "LATEST NOTES",
+    "aboutBack": "Back to Home",
+    "aboutMeBig": "ME",
+    "aboutExpLabel": "Career & Academics",
+    "aboutExpTitle1": "EXPERIENCE",
+    "aboutExpTitle2": "& EDUCATION",
+    "discLeft": "RECENT",
+    "discRight": "DISCIPLINES",
+    "strengthsTitle": "CORE STRENGTHS",
+    "passionsTitle1": "THINGS",
+    "passionsTitle2": "I LOVE TO DO",
+    "passionsScript": "Know my passion & motivation",
+    "passionsBadge": "PASSION",
+    "footerCircleText": "TAP ANYTHING TO CONTACT",
+    "footerCopyHint": "Click email to copy",
+    "footerInquiryBtn": "Send Inquiry",
+    "footerResumeBtn": "Resume PDF",
+    "footerCopyright": "ALL RIGHTS RESERVED © 2026",
+    "footerResumeLink": "RESUME",
+    "footerAdminLink": "ADMIN CMS"
+  },
+  "strengthTags": [
+    "Creative Thinking",
+    "Quick Learning",
+    "Problem-Solving",
+    "Adaptability",
+    "Team Collaboration",
+    "Attention to Detail",
+    "Communication",
+    "Time Management",
+    "English (Fluent)",
+    "Hindi (Fluent)"
+  ],
+  "sectionVisibility": {
+    "services": true,
+    "series": true,
+    "insights": true,
+    "works": true,
+    "testimonials": true,
+    "marquee": true,
+    "cta": true,
+    "articles": true,
+    "experience": true,
+    "disciplines": true,
+    "strengths": true,
+    "passions": true
+  },
+  "profile": {
+    "name": "Harsh Raj",
+    "firstName": "Harsh",
+    "navLabel": "HI, I'M HARSH",
+    "tagline": "Graphic Designer | Video Editor | Creative Media Professional",
+    "heroScriptTop": "Hi, world",
+    "heroLine1": "CRAFTING",
+    "heroLine2": "THEVISUAL",
+    "heroScriptBottom": "This is my portfolio",
+    "heroSummary": "Creative and detail-oriented Graphic Designer and Video Editor based in Ranchi, Jharkhand. Turning bold ideas into posters, motion graphics, and cinematic stories using industry-standard creative software.",
+    "directorTitle1": "GRAPHIC DESIGN",
+    "directorTitle2": "VIDEO EDITOR",
+    "directorScript": "Motion • Film • Print",
+    "sinceLabel": "Since 2023",
+    "sinceCopy": "Continuously striving to craft striking visuals and compelling edits.",
+    "email": "hraj70799@gmail.com",
+    "phone": "7079911522",
+    "location": "Ranchi, Jharkhand – 835222",
+    "aboutBio1": "Creative and detail-oriented Graphic Designer and Video Editor from Ranchi, Jharkhand with hands-on experience in visual communication, promotional content creation, film posters, and client-focused sales management.",
+    "aboutBio2": "Currently pursuing a B.A. in English Honours at DSPMU Ranchi alongside Animation & VFX studies at MAAC Institute, building on a Diploma in Photography and Filming from Marwari College.",
+    "availableForWork": true,
+    "socials": [
+      {
+        "label": "CALL ME",
+        "url": "tel:+917079911522"
+      },
+      {
+        "label": "INSTAGRAM",
+        "url": "https://instagram.com"
+      },
+      {
+        "label": "YOUTUBE",
+        "url": "https://youtube.com"
+      }
+    ]
+  },
+  "services": [
+    {
+      "id": "svc-poster",
+      "title": "POSTER & PRINT DESIGN",
+      "meta": "Shobha Film World • 2024–25",
+      "metaPosition": "right",
+      "description": "Designed creative film posters, banners, and promotional print materials that strengthened visual storytelling and brand visibility.",
+      "image": "/images/article-smoke.jpg"
+    },
+    {
+      "id": "svc-video",
+      "title": "VIDEO EDITING & REELS",
+      "meta": "Premiere Pro • CapCut",
+      "metaPosition": "left",
+      "description": "Fast-paced cuts, rhythmic pacing, transitions, sound sync, and polished edits tailored for film promos, social media reels, and campaigns.",
+      "image": "/images/work-cyan.jpg"
+    },
+    {
+      "id": "svc-vfx",
+      "title": "MOTION & VFX STUDIES",
+      "meta": "After Effects • MAAC",
+      "metaPosition": "right",
+      "description": "Kinetic typography, animated titles, compositing, and dynamic visual effects powered by ongoing Animation & VFX training at MAAC Institute.",
+      "image": "/images/service-flame.jpg"
+    },
+    {
+      "id": "svc-brand",
+      "title": "BRANDING & PROMOTIONS",
+      "meta": "Illustrator • Photoshop",
+      "metaPosition": "left",
+      "description": "Engaging marketing creatives, digital banners, and visual identities built to capture attention and elevate audience engagement.",
+      "image": "/images/menu-portrait.jpg"
+    },
+    {
+      "id": "svc-photo",
+      "title": "PHOTOGRAPHY & FILMING",
+      "meta": "Marwari College • 2023–24",
+      "metaPosition": "right",
+      "description": "Grounded in a Diploma in Photography and Filming — strong command of framing, lighting, mood, and visual composition.",
+      "image": "/images/work-amber.jpg"
+    },
+    {
+      "id": "svc-sales",
+      "title": "SALES & ACCOUNT MGMT",
+      "meta": "Lifeline Fitness • 2026–Now",
+      "metaPosition": "left",
+      "description": "Managing customer accounts, membership queries, upselling/cross-selling growth, and long-term client relationships with clear communication.",
+      "image": "/images/portrait-orange.jpg"
+    }
+  ],
+  "series": [
+    {
+      "id": "ser-posters",
+      "title": "FILM POSTERS",
+      "subtitle": "Cinematic key art & promotional banners",
+      "image": "/images/article-smoke.jpg",
+      "tools": [
+        "Photoshop",
+        "Illustrator"
+      ]
+    },
+    {
+      "id": "ser-editing",
+      "title": "VIDEO EDITING",
+      "subtitle": "High-retention cuts & color moods",
+      "image": "/images/work-cyan.jpg",
+      "tools": [
+        "Premiere Pro",
+        "CapCut"
+      ]
+    },
+    {
+      "id": "ser-vfx",
+      "title": "MOTION & VFX",
+      "subtitle": "Dynamic embers, titles & compositing",
+      "image": "/images/service-flame.jpg",
+      "tools": [
+        "After Effects",
+        "MAAC"
+      ]
+    },
+    {
+      "id": "ser-brand",
+      "title": "BRAND VISUALS",
+      "subtitle": "Bold social campaigns & identity kits",
+      "image": "/images/series-crimson.jpg",
+      "tools": [
+        "Canva",
+        "Photoshop"
+      ]
+    },
+    {
+      "id": "ser-photo",
+      "title": "PHOTOGRAPHY",
+      "subtitle": "Lighting, silhouettes & storytelling",
+      "image": "/images/work-amber.jpg",
+      "tools": [
+        "DSLR",
+        "Lightroom"
+      ]
+    }
+  ],
+  "insights": [
+    {
+      "id": "ins-1",
+      "number": "20+",
+      "unit": "Projects",
+      "title": "DESIGN & VIDEO DELIVERABLES",
+      "description": "Creative posters, promotional banners, visual concepts, and edited videos crafted across film promotion, branding, and digital media."
+    },
+    {
+      "id": "ins-2",
+      "number": "6+",
+      "unit": "Tools",
+      "title": "INDUSTRY SOFTWARE STACK",
+      "description": "Proficient with Adobe Photoshop, Illustrator, Premiere Pro, After Effects, Canva, and CapCut for end-to-end visual production."
+    },
+    {
+      "id": "ins-3",
+      "number": "2",
+      "unit": "Languages",
+      "title": "BILINGUAL COMMUNICATION",
+      "description": "Fluent in both English and Hindi — enabling smooth client communication, sales operations, and collaborative team execution."
+    },
+    {
+      "id": "ins-4",
+      "number": "100%",
+      "unit": "Dedication",
+      "title": "ON-TIME EXECUTION",
+      "description": "Combining B.A. English Honours storytelling with technical Animation & VFX craft to hit every creative deadline."
+    }
+  ],
+  "works": [
+    {
+      "id": "work-shobha",
+      "title": "SHOBHA FILM WORLD",
+      "date": "2024–2025",
+      "category": "Graphic Design",
+      "client": "Shobha Film World",
+      "image": "/images/article-smoke.jpg",
+      "summary": "Led poster, banner, and promotional campaign graphics for film-related projects — blending dramatic lighting, bold typography, and clear visual hierarchy to boost brand visibility.",
+      "tools": [
+        "Adobe Photoshop",
+        "Adobe Illustrator",
+        "Canva"
+      ],
+      "highlights": [
+        "Designed creative posters, banners, and promotional materials.",
+        "Developed visual concepts aligned with film moods and themes.",
+        "Collaborated closely with team members to meet tight deadlines."
+      ]
+    },
+    {
+      "id": "work-vfx",
+      "title": "MOTION & VFX REEL",
+      "date": "2025–2026",
+      "category": "Video & VFX",
+      "client": "MAAC Institute Studies",
+      "image": "/images/work-cyan.jpg",
+      "summary": "Experimental post-production and VFX showcase exploring cinematic pacing, atmospheric color grading, particle embers, and kinetic title sequences.",
+      "tools": [
+        "Adobe Premiere Pro",
+        "Adobe After Effects",
+        "CapCut"
+      ],
+      "highlights": [
+        "Edited high-impact narrative cuts with seamless audio sync.",
+        "Layered glowing lighting effects, masking, and motion titles.",
+        "Crafted moody teal-and-ember cinematic color grades."
+      ]
+    },
+    {
+      "id": "work-lifeline",
+      "title": "LIFELINE FITNESS OPS",
+      "date": "01.2026",
+      "category": "Sales & Accounts",
+      "client": "Lifeline Fitness",
+      "image": "/images/service-flame.jpg",
+      "summary": "Managing customer accounts, membership inquiries, and day-to-day sales operations with a focus on satisfaction, upselling, and long-term retention.",
+      "tools": [
+        "CRM",
+        "MS Excel",
+        "MS Word",
+        "Email Handling"
+      ],
+      "highlights": [
+        "Handled customer communication and membership queries smoothly.",
+        "Applied upselling and cross-selling strategies to drive growth.",
+        "Maintained accurate documentation and strong client relationships."
+      ]
+    },
+    {
+      "id": "work-photo",
+      "title": "FRAMING & LIGHT SERIES",
+      "date": "2023–2024",
+      "category": "Photography",
+      "client": "Marwari College Diploma",
+      "image": "/images/work-amber.jpg",
+      "summary": "Visual communication portfolio created during the Diploma in Photography & Filming — studying contrast, directional rim light, and architectural framing.",
+      "tools": [
+        "Photography",
+        "Videography",
+        "Visual Communication"
+      ],
+      "highlights": [
+        "Shot dramatic monochrome and warm-amber low-key compositions.",
+        "Explored visual storytelling through shadows and negative space.",
+        "Built strong fundamentals in camera movement and scene blocking."
+      ]
+    }
+  ],
+  "testimonials": [
+    {
+      "id": "test-1",
+      "quote": "Harsh brings rare energy to every poster and promo brief. His visual concepts, speed in Photoshop, and willingness to iterate until every frame feels right make him a dependable creative partner.",
+      "name": "Creative Team",
+      "role": "Shobha Film World • 2024–2025",
+      "avatar": "/images/menu-portrait.jpg"
+    },
+    {
+      "id": "test-2",
+      "quote": "He handles customer accounts with genuine warmth, sharp communication, and strong discipline. Whether resolving queries or supporting sales growth, Harsh consistently delivers.",
+      "name": "Operations Lead",
+      "role": "Lifeline Fitness • 2026",
+      "avatar": "/images/portrait-orange.jpg"
+    },
+    {
+      "id": "test-3",
+      "quote": "A fast learner with a keen eye for lighting, composition, and pacing. Harsh bridges storytelling with technical software fluency across both graphic design and video editing.",
+      "name": "Faculty Mentor",
+      "role": "Creative Media & Photography",
+      "avatar": "/images/work-amber.jpg"
+    }
+  ],
+  "skillsMarquee": [
+    "Photoshop",
+    "Illustrator",
+    "Premiere Pro",
+    "After Effects",
+    "CapCut",
+    "Canva",
+    "Photography",
+    "Videography",
+    "MS Word",
+    "MS Excel",
+    "Sales & CRM",
+    "Visual Comm."
+  ],
+  "experience": [
+    {
+      "id": "exp-lifeline",
+      "title": "LIFELINE FITNESS",
+      "role": "Sales & Account Management — managing customer accounts, queries, upselling & retention",
+      "year": "2026–NOW",
+      "type": "work",
+      "bullets": [
+        "Manage customer accounts and support day-to-day sales operations.",
+        "Handle customer communication and membership-related queries.",
+        "Use upselling and cross-selling techniques to support sales growth.",
+        "Focus on customer satisfaction and long-term customer relationships."
+      ]
+    },
+    {
+      "id": "exp-shobha",
+      "title": "SHOBHA FILM WORLD",
+      "role": "Graphic Designer — posters, banners, visual concepts & promotional branding",
+      "year": "2024–2025",
+      "type": "work",
+      "bullets": [
+        "Designed creative posters, banners and promotional materials.",
+        "Developed visual concepts for film-related projects.",
+        "Created engaging graphics for promotional and branding purposes.",
+        "Collaborated with team members to complete projects within deadlines.",
+        "Contributed to improving brand visibility through creative designs."
+      ]
+    },
+    {
+      "id": "edu-dspmu",
+      "title": "DSPMU, RANCHI",
+      "role": "B.A. in English Honours — Dr. Shyama Prasad Mukherjee University",
+      "year": "PURSUING",
+      "type": "education",
+      "bullets": [
+        "Strengthening narrative writing, communication, and critical storytelling skills."
+      ]
+    },
+    {
+      "id": "edu-maac",
+      "title": "MAAC INSTITUTE",
+      "role": "Animation & VFX Studies — Animation, Visual Effects and Digital Media",
+      "year": "PURSUING",
+      "type": "education",
+      "bullets": [
+        "Developing advanced motion graphics, compositing, and post-production expertise."
+      ]
+    },
+    {
+      "id": "edu-marwari",
+      "title": "MARWARI COLLEGE",
+      "role": "Diploma in Photography and Filming",
+      "year": "2023–2024",
+      "type": "education",
+      "bullets": [
+        "Built strong command of framing, lighting, camera work, and visual communication."
+      ]
+    },
+    {
+      "id": "edu-cambrian",
+      "title": "CAMBRIAN PUBLIC SCHOOL",
+      "role": "Intermediate — Science (Biology)",
+      "year": "2021–2023",
+      "type": "education",
+      "bullets": [
+        "Completed higher secondary education with strong analytical fundamentals."
+      ]
+    }
+  ],
+  "disciplines": [
+    {
+      "id": "disc-ps",
+      "name": "PHOTOSHOP",
+      "count": "09",
+      "previewLeft": "/images/article-smoke.jpg",
+      "previewRight": "/images/menu-portrait.jpg"
+    },
+    {
+      "id": "disc-pr",
+      "name": "PREMIERE PRO",
+      "count": "12",
+      "previewLeft": "/images/work-cyan.jpg",
+      "previewRight": "/images/service-flame.jpg"
+    },
+    {
+      "id": "disc-ae",
+      "name": "AFTER EFFECTS",
+      "count": "06",
+      "previewLeft": "/images/service-flame.jpg",
+      "previewRight": "/images/hero-bg.jpg"
+    },
+    {
+      "id": "disc-ai",
+      "name": "ILLUSTRATOR",
+      "count": "08",
+      "previewLeft": "/images/work-amber.jpg",
+      "previewRight": "/images/article-smoke.jpg"
+    },
+    {
+      "id": "disc-cv",
+      "name": "CANVA",
+      "count": "15",
+      "previewLeft": "/images/series-crimson.jpg",
+      "previewRight": "/images/portrait-orange.jpg"
+    },
+    {
+      "id": "disc-cc",
+      "name": "CAPCUT",
+      "count": "10",
+      "previewLeft": "/images/work-cyan.jpg",
+      "previewRight": "/images/menu-portrait.jpg"
+    },
+    {
+      "id": "disc-ph",
+      "name": "PHOTOGRAPHY",
+      "count": "14",
+      "previewLeft": "/images/work-amber.jpg",
+      "previewRight": "/images/series-crimson.jpg"
+    },
+    {
+      "id": "disc-vd",
+      "name": "VIDEOGRAPHY",
+      "count": "07",
+      "previewLeft": "/images/hero-bg.jpg",
+      "previewRight": "/images/work-cyan.jpg"
+    }
+  ],
+  "strengths": [
+    {
+      "id": "str-creative",
+      "title": "CREATIVE THINKING",
+      "subtitle": "Visual storytelling & fresh concepts",
+      "image": "/images/menu-portrait.jpg",
+      "accent": "#d9460f"
+    },
+    {
+      "id": "str-craft",
+      "title": "FAST LEARNER",
+      "subtitle": "Adaptability & attention to detail",
+      "image": "/images/portrait-orange.jpg",
+      "accent": "#e0470b"
+    },
+    {
+      "id": "str-team",
+      "title": "COLLABORATION",
+      "subtitle": "Communication, problem-solving & timing",
+      "image": "/images/work-cyan.jpg",
+      "accent": "#1d7a8a"
+    }
+  ],
+  "passions": [
+    {
+      "id": "pas-1",
+      "title": "POSTER ART",
+      "image": "/images/article-smoke.jpg",
+      "caption": "Turning film concepts into bold, unforgettable key art."
+    },
+    {
+      "id": "pas-2",
+      "title": "MOTION & VFX",
+      "image": "/images/service-flame.jpg",
+      "caption": "Animating embers, titles, and energy in After Effects."
+    },
+    {
+      "id": "pas-3",
+      "title": "CINEMATOGRAPHY",
+      "image": "/images/work-cyan.jpg",
+      "caption": "Chasing dramatic light, color moods, and clean motion."
+    },
+    {
+      "id": "pas-4",
+      "title": "VISUAL STORIES",
+      "image": "/images/work-amber.jpg",
+      "caption": "Framing moments that communicate instantly without words."
+    }
+  ],
+  "articles": [
+    {
+      "id": "art-1",
+      "title": "HOW TO BUILD DRAMATIC FILM POSTER LIGHTING",
+      "date": "2026",
+      "readTime": "4 MIN",
+      "image": "/images/article-smoke.jpg",
+      "excerpt": "Breaking down high-contrast rim light, atmospheric fog layers, and bold typography hierarchy used in promotional film art.",
+      "content": "Great film posters communicate mood in under two seconds. Start with a single dominant light source — fiery amber or crimson — to separate your subject silhouette from a pure obsidian background. Next, stack subtle smoke or atmospheric haze layers with Screen/Lighten blending modes in Adobe Photoshop so the subject feels embedded in the world. Finally, anchor the layout with massive condensed display typography and plenty of negative space."
+    },
+    {
+      "id": "art-2",
+      "title": "PACING & RHYTHM IN MODERN VIDEO EDITING",
+      "date": "2026",
+      "readTime": "5 MIN",
+      "image": "/images/work-amber.jpg",
+      "excerpt": "How intentional cuts, sound risers, and micro-pauses keep audiences hooked in reels, teasers, and promos.",
+      "content": "Editing is invisible storytelling. When cutting in Premiere Pro or CapCut, start by laying down your audio rhythm — beats, ambience, and subtle risers — before locking picture edits. Alternate fast kinetic cuts with brief breathing moments so the viewer feels momentum instead of fatigue. Color grading ties everything together: keep shadows deep and highlights warm for that unmistakable cinematic polish."
+    },
+    {
+      "id": "art-3",
+      "title": "WHY COMMUNICATION MATTERS AS MUCH AS DESIGN",
+      "date": "2026",
+      "readTime": "3 MIN",
+      "image": "/images/series-crimson.jpg",
+      "excerpt": "Lessons from balancing client management at Lifeline Fitness with creative production deadlines at Shobha Film World.",
+      "content": "Technical software skill gets you started, but clear communication builds lasting careers. Working directly with customers in sales and account management taught me how to listen closely, understand real needs, and explain creative choices clearly in both English and Hindi. When clients feel understood, revisions shrink, trust grows, and the final visual work becomes far stronger."
+    }
+  ],
+  "updatedAt": "2026-12-23T21:35:11.142Z"
+}

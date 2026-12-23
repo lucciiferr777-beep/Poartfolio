@@ -1,0 +1,33 @@
+import React from 'react';
+
+export function isVideoUrl(url = '') {
+  return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url || '');
+}
+
+export default function MediaDisplay({
+  src,
+  poster,
+  alt = '',
+  className = '',
+  controls = false,
+  autoPlay = true,
+  loop = true,
+  muted = true,
+}) {
+  if (!src && !poster) return null;
+  if (isVideoUrl(src)) {
+    return (
+      <video
+        src={src}
+        poster={poster || undefined}
+        className={className}
+        autoPlay={autoPlay}
+        loop={loop}
+        muted={muted}
+        playsInline
+        controls={controls}
+      />
+    );
+  }
+  return <img src={src || poster} alt={alt} className={className} />;
+}
