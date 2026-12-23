@@ -26,6 +26,7 @@ export default function MediaDisplay({
         loop={loop}
         muted={muted}
         playsInline
+        preload="metadata"
         controls={controls}
       />
     );
@@ -34,6 +35,8 @@ export default function MediaDisplay({
     <img
       src={src || poster}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       className={className}
       onError={(e) => {
         if (fallback && !e.currentTarget.src.endsWith(fallback)) {

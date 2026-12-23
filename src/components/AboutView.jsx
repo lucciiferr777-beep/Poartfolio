@@ -92,7 +92,7 @@ export default function AboutView({ data, onBackHome }) {
             <p className="text-xs font-mono uppercase tracking-[0.2em] text-[#d9460f]">
               {H.aboutExpLabel || 'Career & Academics'}
             </p>
-            <h2 className="font-display-tight font-black uppercase text-[clamp(2.8rem,7vw,5.6rem)] leading-[0.88] text-white text-left sm:text-right">
+            <h2 className="font-display-tight font-black uppercase text-[clamp(2.15rem,7vw,5.6rem)] leading-[0.88] text-white text-left sm:text-right">
               {H.aboutExpTitle1 || 'EXPERIENCE'}
               <br />
               {H.aboutExpTitle2 || '& EDUCATION'}
@@ -173,7 +173,7 @@ export default function AboutView({ data, onBackHome }) {
                     key={disc.id}
                     onMouseEnter={() => setHoveredDisc(disc)}
                     onFocus={() => setHoveredDisc(disc)}
-                    className={`font-display-tight font-black uppercase text-[clamp(2rem,6vw,4.8rem)] leading-[0.95] transition-all duration-200 flex items-start gap-2 ${
+                    className={`font-display-tight font-black uppercase text-[clamp(1.65rem,6vw,4.8rem)] leading-[0.96] transition-all duration-200 flex items-start gap-1.5 ${
                       isActive ? 'text-white scale-105' : 'text-white/25 hover:text-white/75'
                     }`}
                   >
@@ -214,7 +214,7 @@ export default function AboutView({ data, onBackHome }) {
       {isVisible('strengths') && (
       <section className="relative bg-[#060606] px-5 sm:px-8 py-24 sm:py-32 border-t border-white/10 overflow-hidden">
         <div className="max-w-[1600px] mx-auto relative">
-          <h2 className="font-display-tight font-black uppercase text-[clamp(2.4rem,9vw,7.5rem)] leading-[0.88] text-white/15 text-center mb-10 select-none">
+          <h2 className="font-display-tight font-black uppercase text-[clamp(2.1rem,9vw,7.5rem)] leading-[0.88] text-white/15 text-center mb-10 select-none">
             {H.strengthsTitle || 'CORE STRENGTHS'}
           </h2>
 

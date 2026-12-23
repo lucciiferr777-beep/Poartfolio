@@ -29,7 +29,7 @@ export default function MenuOverlay({ open, onClose, onNavigate, onOpenAdmin, pr
           animate={{ clipPath: 'inset(0% 0% 0% 0%)', opacity: 1 }}
           exit={{ clipPath: 'inset(0% 0% 100% 0%)', opacity: 0.9 }}
           transition={{ duration: 0.55, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-40 bg-[#050505] text-[#f4f4f0] flex flex-col justify-between px-6 sm:px-10 pt-24 pb-10 border-b border-[#d9460f]/40 overflow-hidden"
+          className="fixed inset-0 z-40 bg-[#050505] text-[#f4f4f0] flex flex-col justify-between px-5 sm:px-10 pt-20 sm:pt-24 pb-8 sm:pb-10 border-b border-[#d9460f]/40 overflow-y-auto overflow-x-hidden"
         >
           {/* Ambient bottom fiery glow */}
           <div className="pointer-events-none absolute -bottom-24 left-1/2 -translate-x-1/2 w-[90vw] h-[180px] rounded-full bg-[#d9460f]/25 blur-[90px]" />
@@ -84,7 +84,7 @@ export default function MenuOverlay({ open, onClose, onNavigate, onOpenAdmin, pr
               transition={{ delay: 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-5 flex justify-center"
             >
-              <div className="relative w-full max-w-[340px] sm:max-w-[400px] aspect-[3/4] overflow-hidden bg-[#120402] shadow-[0_30px_90px_rgba(217,70,15,0.28)]">
+              <div className="relative w-full max-w-[230px] sm:max-w-[340px] lg:max-w-[400px] aspect-[3/4] overflow-hidden bg-[#120402] shadow-[0_30px_90px_rgba(217,70,15,0.28)]">
                 <MediaDisplay
                   src={media?.menuPortrait || '/images/portrait-orange.jpg'}
                   fallback="/images/portrait-orange.jpg"

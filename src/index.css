@@ -3,10 +3,15 @@
 @tailwind utilities;
 
 @layer base {
-  html {
+  html,
+  body {
     background-color: #060606;
     color: #f4f4f0;
     font-family: 'Inter', system-ui, sans-serif;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-overflow-scrolling: touch;
   }
 
   /* Custom sleek scrollbar matching obsidian/vermilion aesthetic */
@@ -55,6 +60,22 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@media (max-width: 640px) {
+  .noise-overlay {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .animate-spin-slow,
+  .animate-marquee {
+    animation: none !important;
+  }
 }
 
 /* Print-friendly resume styling */

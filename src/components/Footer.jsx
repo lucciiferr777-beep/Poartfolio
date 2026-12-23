@@ -63,7 +63,7 @@ export default function Footer({ profile, media, headings = {}, onOpenContact, o
         {/* Massive Email Headline */}
         <button
           onClick={() => onCopyEmail(email)}
-          className="font-display-tight font-extrabold uppercase text-[clamp(1.6rem,7.2vw,6.2rem)] tracking-[-0.04em] text-white hover:text-[#d9460f] transition-colors break-all"
+          className="font-display-tight font-extrabold uppercase text-[clamp(1.15rem,6.8vw,6.2rem)] tracking-[-0.04em] text-white hover:text-[#d9460f] transition-colors break-all max-w-full"
           title="Click to copy email"
         >
           {email.toUpperCase()}

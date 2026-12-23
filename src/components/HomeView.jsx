@@ -106,7 +106,7 @@ export default function HomeView({
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display-tight font-black uppercase text-[clamp(3.1rem,11.5vw,10.5rem)] leading-[0.86] tracking-[-0.045em] text-white"
+              className="font-display-tight font-black uppercase text-[clamp(2.4rem,11.5vw,10.5rem)] leading-[0.86] tracking-[-0.045em] text-white break-words"
             >
               {profile.heroLine1 || 'CRAFTING'}
               <br />
@@ -255,7 +255,7 @@ export default function HomeView({
                   )}
 
                   <h3
-                    className={`font-display-tight font-black uppercase text-[clamp(1.9rem,6vw,5.2rem)] leading-[0.92] transition-all duration-300 ${
+                    className={`font-display-tight font-black uppercase text-[clamp(1.5rem,6vw,5.2rem)] leading-[0.94] transition-all duration-300 ${
                       isActive
                         ? 'text-black translate-x-2'
                         : 'text-[#872704] group-hover:text-black'
@@ -317,7 +317,7 @@ export default function HomeView({
         {/* Giant Background Watermark */}
         <div className="pointer-events-none sticky top-1/3 flex flex-col items-center justify-center text-center select-none z-0">
           <div className="relative">
-            <span className="font-display-tight font-black uppercase text-[clamp(3.6rem,14vw,12rem)] leading-[0.84] text-white/[0.12] tracking-[-0.04em]">
+            <span className="font-display-tight font-black uppercase text-[clamp(2.8rem,14vw,12rem)] leading-[0.84] text-white/[0.12] tracking-[-0.04em]">
               {H.seriesTitle1 || 'CREATIVE'}
               <br />
               {H.seriesTitle2 || 'SERIES'}
@@ -594,7 +594,7 @@ export default function HomeView({
             initial={{ opacity: 0, y: 36 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="font-display-tight font-black uppercase text-[clamp(3rem,10vw,8.8rem)] leading-[0.88] text-white"
+            className="font-display-tight font-black uppercase text-[clamp(2.35rem,10vw,8.8rem)] leading-[0.88] text-white"
           >
             <div>{H.ctaLine1 || 'BACKED'}</div>
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 sm:gap-6">
