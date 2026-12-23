@@ -15,6 +15,13 @@ const messageSchema = new mongoose.Schema(
     service: { type: String, default: 'General Inquiry', trim: true, maxlength: 80 },
     message: { type: String, required: true, trim: true, maxlength: 2000 },
     read: { type: Boolean, default: false },
+    status: {
+      type: String,
+      enum: ['pending', 'accepted', 'rejected'],
+      default: 'pending',
+    },
+    replyText: { type: String, default: '', maxlength: 2000 },
+    repliedAt: { type: Date, default: null },
   },
   { timestamps: { createdAt: true, updatedAt: false }, versionKey: false }
 );

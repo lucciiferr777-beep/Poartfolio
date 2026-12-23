@@ -59,18 +59,22 @@ export async function adminGetMessages(token) {
   return data.messages || [];
 }
 
-export async function adminMarkMessage(token, id, read) {
+export async function adminUpdateMessage(token, id, patch) {
   const res = await fetch(`${API_BASE}/messages/${id}`, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ read }),
+    body: JSON.stringify(patch),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Failed to update message');
   return data;
+}
+
+export async function adminMarkMessage(token, id, read) {
+  return adminUpdateMessage(token, id, { read });
 }
 
 export async function adminDeleteMessage(token, id) {

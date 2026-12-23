@@ -17,7 +17,7 @@ import {
   portfolioUpdateSchema,
   getMessages,
   addMessage,
-  markMessageRead,
+  updateMessage,
   deleteMessage,
   contactMessageSchema,
   ensureAdminSeeded,
@@ -281,11 +281,18 @@ app.get('/api/messages', requireAdmin, async (_req, res, next) => {
   }
 });
 
-// ADMIN: Mark message read/unread
+// ADMIN: Update message (read/unread, accept/reject status, save reply)
 app.patch('/api/messages/:id', requireAdmin, async (req, res, next) => {
   try {
-    const read = Boolean(req.body?.read);
-    const updated = await markMessageRead(req.params.id, read);
+    const patch = {};
+    if (typeof req.body?.read === 'boolean') patch.read = req.body.read;
+    if (['pending', 'accepted', 'rejected'].includes(req.body?.status)) {
+      patch.status = req.body.status;
+    }
+    if (typeof req.body?.replyText === 'string') {
+      patch.replyText = req.body.replyText;
+    }
+    const updated = await updateMessage(req.params.id, patch);
     if (!updated) return res.status(404).json({ error: 'Message not found' });
     return res.json({ ok: true, message: updated });
   } catch (err) {

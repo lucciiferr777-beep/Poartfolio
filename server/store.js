@@ -375,6 +375,10 @@ function serializeMessage(doc) {
     service: doc.service,
     message: doc.message,
     read: Boolean(doc.read),
+    status: doc.status || 'pending',
+    replyText: doc.replyText || '',
+    repliedAt:
+      doc.repliedAt instanceof Date ? doc.repliedAt.toISOString() : doc.repliedAt || null,
     createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : doc.createdAt,
   };
 }
@@ -389,7 +393,16 @@ export async function getMessages() {
 
 export async function addMessage({ name, email, service, message }) {
   if (useMongo) {
-    const created = await MessageModel.create({ name, email, service, message, read: false });
+    const created = await MessageModel.create({
+      name,
+      email,
+      service,
+      message,
+      read: false,
+      status: 'pending',
+      replyText: '',
+      repliedAt: null,
+    });
     return serializeMessage(created);
   }
   return withWriteLock(async () => {
@@ -401,6 +414,9 @@ export async function addMessage({ name, email, service, message }) {
       service,
       message,
       read: false,
+      status: 'pending',
+      replyText: '',
+      repliedAt: null,
       createdAt: new Date().toISOString(),
     };
     list.unshift(item);
@@ -409,20 +425,44 @@ export async function addMessage({ name, email, service, message }) {
   });
 }
 
-export async function markMessageRead(id, read = true) {
+export async function updateMessage(id, patch = {}) {
+  const allowed = {};
+  if (typeof patch.read === 'boolean') allowed.read = patch.read;
+  if (['pending', 'accepted', 'rejected'].includes(patch.status)) allowed.status = patch.status;
+  if (typeof patch.replyText === 'string') {
+    allowed.replyText = patch.replyText.trim().slice(0, 2000);
+    allowed.repliedAt = allowed.replyText ? new Date() : null;
+    if (allowed.replyText) allowed.read = true;
+  }
+
   if (useMongo) {
     if (!mongoose.isValidObjectId(id)) return null;
-    const updated = await MessageModel.findByIdAndUpdate(id, { read }, { returnDocument: 'after' }).lean();
+    const updated = await MessageModel.findByIdAndUpdate(
+      id,
+      { $set: allowed },
+      { returnDocument: 'after' }
+    ).lean();
     return updated ? serializeMessage(updated) : null;
   }
   return withWriteLock(async () => {
     const list = await readJson(MESSAGES_PATH, []);
     const idx = list.findIndex((m) => m.id === id);
     if (idx === -1) return null;
-    list[idx] = { ...list[idx], read };
+    list[idx] = {
+      ...list[idx],
+      ...allowed,
+      repliedAt:
+        allowed.repliedAt instanceof Date
+          ? allowed.repliedAt.toISOString()
+          : allowed.repliedAt ?? list[idx].repliedAt ?? null,
+    };
     await atomicWriteJson(MESSAGES_PATH, list);
     return list[idx];
   });
+}
+
+export async function markMessageRead(id, read = true) {
+  return updateMessage(id, { read });
 }
 
 export async function deleteMessage(id) {

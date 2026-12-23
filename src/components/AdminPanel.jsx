@@ -15,13 +15,17 @@ import {
   Upload,
   Image as ImageIcon,
   Film,
+  Check,
+  Ban,
+  Reply,
+  RefreshCw,
 } from 'lucide-react';
 import {
   adminLogin,
   adminVerify,
   adminSavePortfolio,
   adminGetMessages,
-  adminMarkMessage,
+  adminUpdateMessage,
   adminDeleteMessage,
   adminChangePassword,
   adminUploadMedia,
@@ -31,6 +35,7 @@ import MediaDisplay from './MediaDisplay.jsx';
 const TOKEN_KEY = 'harsh_portfolio_admin_jwt';
 
 const TABS = [
+  { id: 'messages', label: 'Inbox' },
   { id: 'media', label: 'Media & Videos' },
   { id: 'headings', label: 'All Text & Hide' },
   { id: 'profile', label: 'Profile & Hero' },
@@ -45,7 +50,6 @@ const TABS = [
   { id: 'passions', label: 'Things I Love' },
   { id: 'articles', label: 'Notes / Articles' },
   { id: 'marquee', label: 'Skills Marquee' },
-  { id: 'messages', label: 'Inbox' },
   { id: 'security', label: 'Security' },
 ];
 
@@ -119,7 +123,7 @@ const HEADING_FIELDS = [
 export default function AdminPanel({ open, onClose, data, onDataUpdated, notify }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
   const [user, setUser] = useState(null);
-  const [tab, setTab] = useState('media');
+  const [tab, setTab] = useState('messages');
   const [loginEmail, setLoginEmail] = useState('hraj70799@gmail.com');
   const [loginPass, setLoginPass] = useState('');
   const [authError, setAuthError] = useState('');
@@ -127,6 +131,10 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
 
   const [draft, setDraft] = useState(data || {});
   const [messages, setMessages] = useState([]);
+  const [msgFilter, setMsgFilter] = useState('all');
+  const [replyOpenId, setReplyOpenId] = useState(null);
+  const [replyDraft, setReplyDraft] = useState('');
+  const [refreshingMsgs, setRefreshingMsgs] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [newSkill, setNewSkill] = useState('');
 
@@ -226,13 +234,47 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
     }));
   };
 
-  const handleToggleRead = async (msg) => {
+  const refreshMessages = async () => {
+    if (!token) return;
+    setRefreshingMsgs(true);
     try {
-      await adminMarkMessage(token, msg.id, !msg.read);
-      setMessages((prev) => prev.map((m) => (m.id === msg.id ? { ...m, read: !m.read } : m)));
+      const msgs = await adminGetMessages(token);
+      setMessages(msgs);
+    } catch (err) {
+      notify(err.message, true);
+    } finally {
+      setRefreshingMsgs(false);
+    }
+  };
+
+  const handleMessagePatch = async (id, patch, successMsg) => {
+    try {
+      const res = await adminUpdateMessage(token, id, patch);
+      setMessages((prev) => prev.map((m) => (m.id === id ? res.message : m)));
+      if (successMsg) notify(successMsg);
     } catch (err) {
       notify(err.message, true);
     }
+  };
+
+  const handleToggleRead = (msg) =>
+    handleMessagePatch(msg.id, { read: !msg.read });
+
+  const handleSetStatus = (msg, status) =>
+    handleMessagePatch(
+      msg.id,
+      { status, read: true },
+      status === 'accepted' ? 'Inquiry accepted!' : 'Inquiry rejected!'
+    );
+
+  const handleSaveReply = async (msg) => {
+    if (!replyDraft.trim()) {
+      notify('Please type a reply first', true);
+      return;
+    }
+    await handleMessagePatch(msg.id, { replyText: replyDraft.trim(), read: true }, 'Reply saved in MongoDB!');
+    setReplyOpenId(null);
+    setReplyDraft('');
   };
 
   const handleDeleteMsg = async (id) => {
@@ -1288,62 +1330,230 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
 
                   {/* 15. INBOX */}
                   {tab === 'messages' && (
-                    <div className="space-y-3">
-                      <h3 className="font-display font-black uppercase text-xl">
-                        Contact Inquiries ({messages.length})
-                      </h3>
-                      {messages.length === 0 ? (
-                        <p className="text-sm text-white/45 text-center py-10">
-                          No inquiries yet. Messages submitted from the contact form appear here.
-                        </p>
-                      ) : (
-                        messages.map((m) => (
-                          <div
-                            key={m.id}
-                            className={`p-4 border ${
-                              m.read
-                                ? 'bg-black/50 border-white/10'
-                                : 'bg-[#140a06] border-[#d9460f]/45'
+                    <div className="space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+                        <div>
+                          <h3 className="font-display font-black uppercase text-xl">
+                            Inbox Inquiries ({messages.length})
+                          </h3>
+                          <p className="text-[11px] text-white/50">
+                            Stored live in MongoDB Atlas • Accept, Reject, Reply or Delete
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={refreshMessages}
+                          className="px-3 py-2 border border-white/20 hover:border-[#d9460f] text-xs font-display font-bold uppercase tracking-wider flex items-center gap-1.5"
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 ${refreshingMsgs ? 'animate-spin' : ''}`} />
+                          Refresh
+                        </button>
+                      </div>
+
+                      {/* Filter pills */}
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { id: 'all', label: `All (${messages.length})` },
+                          {
+                            id: 'pending',
+                            label: `Pending (${messages.filter((m) => (m.status || 'pending') === 'pending').length})`,
+                          },
+                          {
+                            id: 'accepted',
+                            label: `Accepted (${messages.filter((m) => m.status === 'accepted').length})`,
+                          },
+                          {
+                            id: 'rejected',
+                            label: `Rejected (${messages.filter((m) => m.status === 'rejected').length})`,
+                          },
+                        ].map((f) => (
+                          <button
+                            key={f.id}
+                            type="button"
+                            onClick={() => setMsgFilter(f.id)}
+                            className={`px-3 py-1.5 text-[10px] font-display font-bold uppercase tracking-wider border transition-colors ${
+                              msgFilter === f.id
+                                ? 'bg-[#d9460f] border-[#d9460f] text-white'
+                                : 'border-white/15 text-white/60 hover:text-white'
                             }`}
                           >
-                            <div className="flex flex-wrap items-start justify-between gap-2">
-                              <div>
-                                <p className="font-display font-bold uppercase text-sm">
-                                  {m.name}{' '}
-                                  <span className="text-[11px] font-normal text-white/50 lowercase">
-                                    ({m.email})
-                                  </span>
+                            {f.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {messages.filter((m) =>
+                        msgFilter === 'all' ? true : (m.status || 'pending') === msgFilter
+                      ).length === 0 ? (
+                        <p className="text-sm text-white/45 text-center py-10">
+                          No inquiries in this view yet. Messages submitted from &ldquo;Send an Inquiry&rdquo; appear here automatically.
+                        </p>
+                      ) : (
+                        messages
+                          .filter((m) =>
+                            msgFilter === 'all' ? true : (m.status || 'pending') === msgFilter
+                          )
+                          .map((m) => {
+                            const status = m.status || 'pending';
+                            const statusCls =
+                              status === 'accepted'
+                                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                                : status === 'rejected'
+                                ? 'bg-red-500/15 border-red-500/40 text-red-300'
+                                : 'bg-amber-500/15 border-amber-500/40 text-amber-300';
+                            const isReplying = replyOpenId === m.id;
+                            const mailtoUrl = `mailto:${encodeURIComponent(
+                              m.email
+                            )}?subject=${encodeURIComponent(
+                              `Re: ${m.service || 'Project Inquiry'}`
+                            )}&body=${encodeURIComponent(
+                              replyDraft || m.replyText || `Hi ${m.name},\n\n`
+                            )}`;
+
+                            return (
+                              <div
+                                key={m.id}
+                                className={`p-4 border space-y-3 ${
+                                  m.read
+                                    ? 'bg-black/60 border-white/10'
+                                    : 'bg-[#140a06] border-[#d9460f]/50'
+                                }`}
+                              >
+                                <div className="flex flex-wrap items-start justify-between gap-2">
+                                  <div>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <p className="font-display font-bold uppercase text-sm text-white">
+                                        {m.name}
+                                      </p>
+                                      <span className="text-[11px] font-normal text-white/50">
+                                        ({m.email})
+                                      </span>
+                                      <span
+                                        className={`px-2 py-0.5 text-[9px] font-mono uppercase border ${statusCls}`}
+                                      >
+                                        {status}
+                                      </span>
+                                    </div>
+                                    <p className="text-[10px] font-mono uppercase text-[#d9460f] mt-1">
+                                      {m.service} • {new Date(m.createdAt).toLocaleString()}
+                                    </p>
+                                  </div>
+
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      onClick={() => handleToggleRead(m)}
+                                      className="p-1.5 border border-white/15 hover:border-[#d9460f]"
+                                      title={m.read ? 'Mark unread' : 'Mark read'}
+                                    >
+                                      {m.read ? (
+                                        <Mail className="w-3.5 h-3.5" />
+                                      ) : (
+                                        <MailOpen className="w-3.5 h-3.5 text-[#d9460f]" />
+                                      )}
+                                    </button>
+                                    <button
+                                      onClick={() => handleDeleteMsg(m.id)}
+                                      className="p-1.5 border border-white/15 hover:border-red-500 hover:text-red-400"
+                                      title="Delete message"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <p className="text-xs sm:text-[13px] text-white/85 leading-relaxed whitespace-pre-line">
+                                  {m.message}
                                 </p>
-                                <p className="text-[10px] font-mono uppercase text-[#d9460f] mt-0.5">
-                                  {m.service} • {new Date(m.createdAt).toLocaleString()}
-                                </p>
+
+                                {m.replyText && !isReplying && (
+                                  <div className="p-3 bg-white/[0.04] border-l-2 border-[#d9460f] text-xs text-white/80">
+                                    <p className="text-[10px] font-mono uppercase text-[#d9460f] mb-1">
+                                      Saved Reply{' '}
+                                      {m.repliedAt
+                                        ? `• ${new Date(m.repliedAt).toLocaleString()}`
+                                        : ''}
+                                    </p>
+                                    <p className="whitespace-pre-line">{m.replyText}</p>
+                                  </div>
+                                )}
+
+                                {/* Action Buttons: Accept / Reject / Reply / Delete */}
+                                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-white/10">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSetStatus(m, 'accepted')}
+                                    className={`px-3 py-1.5 text-[10px] font-display font-bold uppercase tracking-wider border flex items-center gap-1 transition-colors ${
+                                      status === 'accepted'
+                                        ? 'bg-emerald-600 border-emerald-500 text-white'
+                                        : 'border-emerald-500/40 text-emerald-300 hover:bg-emerald-600 hover:text-white'
+                                    }`}
+                                  >
+                                    <Check className="w-3 h-3" /> Accept
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSetStatus(m, 'rejected')}
+                                    className={`px-3 py-1.5 text-[10px] font-display font-bold uppercase tracking-wider border flex items-center gap-1 transition-colors ${
+                                      status === 'rejected'
+                                        ? 'bg-red-600 border-red-500 text-white'
+                                        : 'border-red-500/40 text-red-300 hover:bg-red-600 hover:text-white'
+                                    }`}
+                                  >
+                                    <Ban className="w-3 h-3" /> Reject
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isReplying) {
+                                        setReplyOpenId(null);
+                                        setReplyDraft('');
+                                      } else {
+                                        setReplyOpenId(m.id);
+                                        setReplyDraft(m.replyText || '');
+                                      }
+                                    }}
+                                    className="px-3 py-1.5 text-[10px] font-display font-bold uppercase tracking-wider border border-[#d9460f]/50 text-[#d9460f] hover:bg-[#d9460f] hover:text-white flex items-center gap-1 transition-colors"
+                                  >
+                                    <Reply className="w-3 h-3" /> {isReplying ? 'Cancel' : 'Reply'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleDeleteMsg(m.id)}
+                                    className="px-3 py-1.5 text-[10px] font-display font-bold uppercase tracking-wider border border-white/15 text-white/60 hover:border-red-500 hover:text-red-400 flex items-center gap-1 transition-colors ml-auto"
+                                  >
+                                    <Trash2 className="w-3 h-3" /> Delete
+                                  </button>
+                                </div>
+
+                                {isReplying && (
+                                  <div className="pt-2 space-y-2">
+                                    <textarea
+                                      rows={3}
+                                      value={replyDraft}
+                                      onChange={(e) => setReplyDraft(e.target.value)}
+                                      placeholder={`Write your reply to ${m.name}...`}
+                                      className={inputCls}
+                                    />
+                                    <div className="flex flex-wrap gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSaveReply(m)}
+                                        className="px-4 py-2 bg-[#d9460f] hover:bg-[#e0470b] text-white text-[10px] font-display font-bold uppercase tracking-wider"
+                                      >
+                                        Save Reply to MongoDB
+                                      </button>
+                                      <a
+                                        href={mailtoUrl}
+                                        className="px-4 py-2 border border-white/20 hover:border-[#d9460f] text-white text-[10px] font-display font-bold uppercase tracking-wider inline-flex items-center gap-1.5"
+                                      >
+                                        <Mail className="w-3 h-3" /> Open in Email App
+                                      </a>
+                                    </div>
+                                  </div>
+                                )}
                               </div>
-                              <div className="flex items-center gap-2">
-                                <button
-                                  onClick={() => handleToggleRead(m)}
-                                  className="p-1.5 border border-white/15 hover:border-[#d9460f]"
-                                  title={m.read ? 'Mark unread' : 'Mark read'}
-                                >
-                                  {m.read ? (
-                                    <Mail className="w-3.5 h-3.5" />
-                                  ) : (
-                                    <MailOpen className="w-3.5 h-3.5 text-[#d9460f]" />
-                                  )}
-                                </button>
-                                <button
-                                  onClick={() => handleDeleteMsg(m.id)}
-                                  className="p-1.5 border border-white/15 hover:border-red-500 hover:text-red-400"
-                                  title="Delete"
-                                >
-                                  <Trash2 className="w-3.5 h-3.5" />
-                                </button>
-                              </div>
-                            </div>
-                            <p className="mt-3 text-xs text-white/80 leading-relaxed whitespace-pre-line">
-                              {m.message}
-                            </p>
-                          </div>
-                        ))
+                            );
+                          })
                       )}
                     </div>
                   )}
