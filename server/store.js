@@ -23,7 +23,14 @@ export function getDbMode() {
 }
 
 export async function initStore() {
-  const uri = (process.env.MONGODB_URI || '').trim();
+  let uri = (process.env.MONGODB_URI || '').trim();
+  // Auto-clean accidental prefixes (e.g. "MONGODB_URI=", "url - ", quotes) from env vars
+  const schemeIdx = uri.search(/mongodb(\+srv)?:\/\//i);
+  if (schemeIdx > 0) {
+    uri = uri.slice(schemeIdx);
+  }
+  uri = uri.replace(/^["']+|["']+$/g, '').trim();
+
   if (!uri) {
     console.log('ℹ️ MONGODB_URI not set — using local JSON store.');
     useMongo = false;
