@@ -481,18 +481,34 @@ export async function deleteMessage(id) {
 }
 
 export async function ensureAdminSeeded() {
+  const defaultEmail = (process.env.ADMIN_EMAIL || 'hraj70799@gmail.com').trim().toLowerCase();
+  const isProd = process.env.NODE_ENV === 'production';
+
+  const getInitialPassword = () => {
+    if (process.env.ADMIN_INITIAL_PASSWORD && process.env.ADMIN_INITIAL_PASSWORD.length >= 8) {
+      return process.env.ADMIN_INITIAL_PASSWORD;
+    }
+    if (isProd) {
+      const randomPass = crypto.randomBytes(18).toString('base64url');
+      console.warn('⚠️ ADMIN_INITIAL_PASSWORD not set in production. Generated one-time secure password:', randomPass);
+      return randomPass;
+    }
+    return crypto.randomBytes(12).toString('base64url');
+  };
+
   if (useMongo) {
     const existing = await AdminModel.findById('primary-admin').lean();
-    if (existing?.email && existing?.passwordHash) return existing;
-    const email = (process.env.ADMIN_EMAIL || 'hraj70799@gmail.com').trim().toLowerCase();
-    const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || 'HarshAdmin@2026';
-    const passwordHash = await bcrypt.hash(initialPassword, 12);
+    if (existing?.email && existing?.passwordHash) {
+      return { ...existing, tokenVersion: Number(existing.tokenVersion || 0) };
+    }
+    const passwordHash = await bcrypt.hash(getInitialPassword(), 12);
     const created = await AdminModel.findByIdAndUpdate(
       'primary-admin',
       {
         _id: 'primary-admin',
-        email,
+        email: defaultEmail,
         passwordHash,
+        tokenVersion: 0,
         mustChangePassword: !process.env.ADMIN_INITIAL_PASSWORD,
       },
       { upsert: true, returnDocument: 'after' }
@@ -502,14 +518,13 @@ export async function ensureAdminSeeded() {
 
   const existing = await readJson(ADMIN_PATH, null);
   if (existing && existing.email && existing.passwordHash) {
-    return existing;
+    return { ...existing, tokenVersion: Number(existing.tokenVersion || 0) };
   }
-  const email = (process.env.ADMIN_EMAIL || 'hraj70799@gmail.com').trim().toLowerCase();
-  const initialPassword = process.env.ADMIN_INITIAL_PASSWORD || 'HarshAdmin@2026';
-  const passwordHash = await bcrypt.hash(initialPassword, 12);
+  const passwordHash = await bcrypt.hash(getInitialPassword(), 12);
   const record = {
-    email,
+    email: defaultEmail,
     passwordHash,
+    tokenVersion: 0,
     mustChangePassword: !process.env.ADMIN_INITIAL_PASSWORD,
     createdAt: new Date().toISOString(),
   };
@@ -517,37 +532,58 @@ export async function ensureAdminSeeded() {
   return record;
 }
 
+export async function getAdminRecord() {
+  return ensureAdminSeeded();
+}
+
 export async function verifyAdmin(email, password) {
   const admin = await ensureAdminSeeded();
   const normalizedEmail = String(email || '').trim().toLowerCase();
   const emailMatch = normalizedEmail === admin.email.toLowerCase();
+  // Always run bcrypt.compare even if email doesn't match (prevents timing enumeration)
   const passMatch = await bcrypt.compare(String(password || ''), admin.passwordHash);
   if (!emailMatch || !passMatch) return null;
-  return { email: admin.email, mustChangePassword: Boolean(admin.mustChangePassword) };
+  return {
+    email: admin.email,
+    tokenVersion: Number(admin.tokenVersion || 0),
+    mustChangePassword: Boolean(admin.mustChangePassword),
+  };
 }
 
-export async function updateAdminPassword(newPassword) {
+export async function updateAdminPassword(currentPassword, newPassword) {
+  const admin = await ensureAdminSeeded();
+  const currentMatch = await bcrypt.compare(String(currentPassword || ''), admin.passwordHash);
+  if (!currentMatch) {
+    const err = new Error('Current password is incorrect');
+    err.status = 401;
+    throw err;
+  }
+  const passwordHash = await bcrypt.hash(newPassword, 12);
+  const nextVersion = Number(admin.tokenVersion || 0) + 1;
+
   if (useMongo) {
-    const admin = await ensureAdminSeeded();
-    const passwordHash = await bcrypt.hash(newPassword, 12);
     const updated = await AdminModel.findByIdAndUpdate(
       'primary-admin',
-      { email: admin.email, passwordHash, mustChangePassword: false },
+      {
+        email: admin.email,
+        passwordHash,
+        tokenVersion: nextVersion,
+        mustChangePassword: false,
+      },
       { upsert: true, returnDocument: 'after' }
     ).lean();
-    return { email: updated.email };
+    return { email: updated.email, tokenVersion: Number(updated.tokenVersion || nextVersion) };
   }
 
   return withWriteLock(async () => {
-    const admin = await ensureAdminSeeded();
-    const passwordHash = await bcrypt.hash(newPassword, 12);
     const updated = {
       ...admin,
       passwordHash,
+      tokenVersion: nextVersion,
       mustChangePassword: false,
       updatedAt: new Date().toISOString(),
     };
     await atomicWriteJson(ADMIN_PATH, updated);
-    return { email: updated.email };
+    return { email: updated.email, tokenVersion: nextVersion };
   });
 }

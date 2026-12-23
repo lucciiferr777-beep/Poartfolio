@@ -124,7 +124,7 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
   const [user, setUser] = useState(null);
   const [tab, setTab] = useState('messages');
-  const [loginEmail, setLoginEmail] = useState('hraj70799@gmail.com');
+  const [loginEmail, setLoginEmail] = useState('');
   const [loginPass, setLoginPass] = useState('');
   const [authError, setAuthError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -135,6 +135,7 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
   const [replyOpenId, setReplyOpenId] = useState(null);
   const [replyDraft, setReplyDraft] = useState('');
   const [refreshingMsgs, setRefreshingMsgs] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [newSkill, setNewSkill] = useState('');
 
@@ -279,14 +280,23 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
 
   const handlePasswordChange = async (e) => {
     e.preventDefault();
-    if (newPassword.length < 8) {
-      notify('Password must be at least 8 characters', true);
+    if (!currentPassword) {
+      notify('Enter your current password', true);
+      return;
+    }
+    if (newPassword.length < 10) {
+      notify('New password must be at least 10 characters', true);
       return;
     }
     try {
-      await adminChangePassword(token, newPassword);
+      const res = await adminChangePassword(token, currentPassword, newPassword);
+      if (res.token) {
+        localStorage.setItem(TOKEN_KEY, res.token);
+        setToken(res.token);
+      }
+      setCurrentPassword('');
       setNewPassword('');
-      notify('Admin password updated securely!');
+      notify('Password updated & all other sessions signed out!');
     } catch (err) {
       notify(err.message, true);
     }
@@ -361,6 +371,7 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
                     <input
                       required
                       type="email"
+                      autoComplete="username"
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
                       placeholder="Admin Email"
@@ -369,9 +380,10 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
                     <input
                       required
                       type="password"
+                      autoComplete="current-password"
                       value={loginPass}
                       onChange={(e) => setLoginPass(e.target.value)}
-                      placeholder="Password (default: HarshAdmin@2026)"
+                      placeholder="Enter Password"
                       className={inputCls}
                     />
                     {authError && <p className="text-xs text-red-400">{authError}</p>}
@@ -1559,14 +1571,26 @@ export default function AdminPanel({ open, onClose, data, onDataUpdated, notify 
                         Admin Security
                       </h3>
                       <p className="text-xs text-white/60 leading-relaxed">
-                        Change your admin password. Passwords are salted and hashed with{' '}
-                        <strong>bcrypt (12 rounds)</strong> and verified via HS256 JWT.
+                        Updating your password requires your current password, hashes with{' '}
+                        <strong>bcrypt (12 rounds)</strong>, and immediately logs out all other active sessions.
                       </p>
-                      <Field label="New Admin Password (min 8 chars)">
+                      <Field label="Current Password">
                         <input
                           required
-                          minLength={8}
                           type="password"
+                          autoComplete="current-password"
+                          value={currentPassword}
+                          onChange={(e) => setCurrentPassword(e.target.value)}
+                          className={inputCls}
+                          placeholder="Enter current password"
+                        />
+                      </Field>
+                      <Field label="New Admin Password (min 10 chars)">
+                        <input
+                          required
+                          minLength={10}
+                          type="password"
+                          autoComplete="new-password"
                           value={newPassword}
                           onChange={(e) => setNewPassword(e.target.value)}
                           className={inputCls}

@@ -86,14 +86,14 @@ export async function adminDeleteMessage(token, id) {
   return res.json();
 }
 
-export async function adminChangePassword(token, newPassword) {
+export async function adminChangePassword(token, currentPassword, newPassword) {
   const res = await fetch(`${API_BASE}/auth/change-password`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
     },
-    body: JSON.stringify({ newPassword }),
+    body: JSON.stringify({ currentPassword, newPassword }),
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || 'Failed to update password');

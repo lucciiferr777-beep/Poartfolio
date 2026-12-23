@@ -21,6 +21,7 @@ import {
   deleteMessage,
   contactMessageSchema,
   ensureAdminSeeded,
+  getAdminRecord,
   verifyAdmin,
   updateAdminPassword,
 } from './store.js';
@@ -131,13 +132,16 @@ const apiLimiter = rateLimit({
   message: { error: 'Too many requests, please try again shortly.' },
 });
 
-// Strict brute-force protection for Admin Login
+const JWT_ISSUER = 'harsh-portfolio-api';
+const JWT_AUDIENCE = 'harsh-portfolio-admin';
+
+// Strict brute-force protection for Admin Login (5 attempts per 15 min)
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 5,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many login attempts. Please wait 15 minutes.' },
+  message: { error: 'Too many failed login attempts. Locked for 15 minutes.' },
 });
 
 // Anti-spam limiter for Contact Form
@@ -151,16 +155,27 @@ const contactLimiter = rateLimit({
 
 app.use('/api', apiLimiter);
 
-// JWT verification middleware
-function requireAdmin(req, res, next) {
+// JWT verification middleware (checks signature, issuer, audience, role & tokenVersion)
+async function requireAdmin(req, res, next) {
   const authHeader = req.headers.authorization || '';
   if (!authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: 'Authentication required' });
   }
   const token = authHeader.slice(7).trim();
   try {
-    const payload = jwt.verify(token, JWT_SECRET, { algorithms: ['HS256'] });
-    req.admin = payload;
+    const payload = jwt.verify(token, JWT_SECRET, {
+      algorithms: ['HS256'],
+      issuer: JWT_ISSUER,
+      audience: JWT_AUDIENCE,
+    });
+    if (payload.role !== 'admin') {
+      return res.status(403).json({ error: 'Forbidden' });
+    }
+    const admin = await getAdminRecord();
+    if (Number(payload.tv || 0) !== Number(admin.tokenVersion || 0)) {
+      return res.status(401).json({ error: 'Session invalidated. Please sign in again.' });
+    }
+    req.admin = { email: payload.email, role: payload.role };
     return next();
   } catch {
     return res.status(401).json({ error: 'Invalid or expired session token' });
@@ -225,11 +240,17 @@ app.post('/api/auth/login', authLimiter, async (req, res, next) => {
     if (!admin) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-    const token = jwt.sign({ email: admin.email, role: 'admin' }, JWT_SECRET, {
-      algorithm: 'HS256',
-      expiresIn: '8h',
-    });
-    return res.json({ token, admin });
+    const token = jwt.sign(
+      { email: admin.email, role: 'admin', tv: admin.tokenVersion },
+      JWT_SECRET,
+      {
+        algorithm: 'HS256',
+        issuer: JWT_ISSUER,
+        audience: JWT_AUDIENCE,
+        expiresIn: '6h',
+      }
+    );
+    return res.json({ token, admin: { email: admin.email, mustChangePassword: admin.mustChangePassword } });
   } catch (err) {
     next(err);
   }
@@ -240,15 +261,29 @@ app.get('/api/auth/me', requireAdmin, (req, res) => {
   res.json({ admin: { email: req.admin.email, role: req.admin.role } });
 });
 
-// AUTH: Change admin password
+// AUTH: Change admin password (requires currentPassword & invalidates all old JWTs)
 app.post('/api/auth/change-password', requireAdmin, async (req, res, next) => {
   try {
+    const currentPassword = String(req.body?.currentPassword || '');
     const newPassword = String(req.body?.newPassword || '');
-    if (newPassword.length < 8 || newPassword.length > 128) {
-      return res.status(400).json({ error: 'Password must be between 8 and 128 characters' });
+    if (!currentPassword) {
+      return res.status(400).json({ error: 'Current password is required' });
     }
-    const updated = await updateAdminPassword(newPassword);
-    return res.json({ ok: true, admin: updated });
+    if (newPassword.length < 10 || newPassword.length > 128) {
+      return res.status(400).json({ error: 'New password must be between 10 and 128 characters' });
+    }
+    const updated = await updateAdminPassword(currentPassword, newPassword);
+    const freshToken = jwt.sign(
+      { email: updated.email, role: 'admin', tv: updated.tokenVersion },
+      JWT_SECRET,
+      {
+        algorithm: 'HS256',
+        issuer: JWT_ISSUER,
+        audience: JWT_AUDIENCE,
+        expiresIn: '6h',
+      }
+    );
+    return res.json({ ok: true, token: freshToken, admin: { email: updated.email } });
   } catch (err) {
     next(err);
   }

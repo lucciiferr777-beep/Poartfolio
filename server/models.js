@@ -31,6 +31,7 @@ const adminSchema = new mongoose.Schema(
     _id: { type: String, default: 'primary-admin' },
     email: { type: String, required: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
+    tokenVersion: { type: Number, default: 0 },
     mustChangePassword: { type: Boolean, default: false },
   },
   { timestamps: true, versionKey: false }
