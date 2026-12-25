@@ -158,7 +158,7 @@ export default function HomeView({
         <motion.div
           initial={{ opacity: 0, y: 36 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.1 }}
           transition={{ duration: 0.7 }}
         >
           <h2 className="font-display-tight font-extrabold uppercase text-[clamp(2.5rem,7vw,6rem)] leading-[0.88] text-white">
@@ -173,7 +173,7 @@ export default function HomeView({
           <motion.div
             initial={{ opacity: 0, scale: 0.92, y: 30 }}
             whileInView={{ opacity: 1, scale: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
+            viewport={{ once: true, amount: 0.1 }}
             transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             onClick={onGoAbout}
             className="relative w-[270px] sm:w-[340px] md:w-[390px] aspect-[3/4] cursor-pointer group"
@@ -245,6 +245,7 @@ export default function HomeView({
                 <div
                   key={svc.id}
                   onMouseEnter={() => setHoveredService(svc)}
+                  onTouchStart={() => setHoveredService(svc)}
                   onClick={() => onOpenContact()}
                   className="group relative py-6 sm:py-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 cursor-pointer transition-all"
                 >
@@ -280,7 +281,44 @@ export default function HomeView({
           </div>
         </div>
 
-        {/* Cursor-Following Floating Preview Image Card */}
+        {/* Mobile smooth animated service preview card (mirrors desktop hover!) */}
+        <div className="md:hidden relative z-10 mt-8">
+          <AnimatePresence mode="wait">
+            {(hoveredService || services[0]) && (
+              <motion.div
+                key={`mob-${(hoveredService || services[0]).id}`}
+                initial={{ opacity: 0, y: 14, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -14, scale: 0.96 }}
+                transition={{ duration: 0.32 }}
+                onClick={onOpenContact}
+                className="relative aspect-[16/10] w-full overflow-hidden border border-black/25 bg-black shadow-2xl cursor-pointer"
+              >
+                <MediaDisplay
+                  src={(hoveredService || services[0]).video || (hoveredService || services[0]).image}
+                  poster={(hoveredService || services[0]).image}
+                  alt={(hoveredService || services[0]).title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent p-4 text-white flex items-end justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-display font-bold uppercase tracking-wider">
+                      {(hoveredService || services[0]).title}
+                    </p>
+                    <p className="text-[11px] text-white/75 line-clamp-1">
+                      {(hoveredService || services[0]).meta}
+                    </p>
+                  </div>
+                  <span className="text-[10px] font-display font-bold uppercase tracking-wider bg-[#d9460f] px-2.5 py-1 shrink-0">
+                    {H.servicesHoverHint || 'Inquire →'}
+                  </span>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Cursor-Following Floating Preview Image Card (Desktop) */}
         <AnimatePresence>
           {hoveredService && (
             <motion.div
@@ -335,7 +373,7 @@ export default function HomeView({
               key={item.id}
               initial={{ opacity: 0, y: 60, scale: 0.94 }}
               whileInView={{ opacity: 1, y: 0, scale: 1 }}
-              viewport={{ once: true, amount: 0.25 }}
+              viewport={{ once: true, amount: 0.1 }}
               transition={{ duration: 0.6, delay: idx * 0.04 }}
               className="group bg-white text-black shadow-[0_30px_80px_rgba(0,0,0,0.7)] overflow-hidden"
             >
@@ -473,7 +511,7 @@ export default function HomeView({
                 key={work.id}
                 initial={{ opacity: 0, y: 36 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.1 }}
                 transition={{ delay: i * 0.08 }}
                 onClick={() => onSelectWork(work)}
                 className={`group cursor-pointer ${i % 2 === 1 ? 'md:mt-16' : ''}`}

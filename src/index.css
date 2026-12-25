@@ -62,19 +62,16 @@
   scrollbar-width: none;
 }
 
+/* GPU-accelerated smooth animations on both desktop and mobile */
+.animate-spin-slow,
+.animate-marquee {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
 @media (max-width: 640px) {
   .noise-overlay {
     display: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
-  }
-  .animate-spin-slow,
-  .animate-marquee {
-    animation: none !important;
   }
 }
 

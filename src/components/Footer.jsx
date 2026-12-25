@@ -60,20 +60,22 @@ export default function Footer({ profile, media, headings = {}, onOpenContact, o
           </div>
         </motion.button>
 
-        {/* Massive Email Headline */}
+        {/* Massive Email Headline (separated cleanly from copy hint so @ never overlaps!) */}
         <button
           onClick={() => onCopyEmail(email)}
-          className="font-display-tight font-extrabold uppercase text-[clamp(1.15rem,6.8vw,6.2rem)] tracking-[-0.04em] text-white hover:text-[#d9460f] transition-colors break-all max-w-full"
+          className="font-display-tight font-extrabold uppercase text-[clamp(1.15rem,6.5vw,5.8rem)] leading-[1.15] pb-2 sm:pb-3 tracking-[-0.03em] text-white hover:text-[#d9460f] transition-colors break-all max-w-full"
           title="Click to copy email"
         >
           {email.toUpperCase()}
         </button>
-        <p className="mt-2 text-[11px] tracking-[0.2em] uppercase text-white/40">
+
+        {/* Clean gap below email */}
+        <p className="mt-5 sm:mt-7 text-[10px] sm:text-[11px] tracking-[0.2em] uppercase text-white/45 leading-relaxed">
           {headings.footerCopyHint || 'Click email to copy'} • {profile?.location || 'Ranchi, Jharkhand – 835222'}
         </p>
 
         {/* Quick Action Row */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs font-display font-bold tracking-[0.1em] uppercase">
+        <div className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-5 sm:gap-8 text-xs font-display font-bold tracking-[0.1em] uppercase">
           <a
             href={`tel:+91${phone.replace(/\D/g, '')}`}
             className="flex items-center gap-2 text-white/80 hover:text-[#d9460f] transition-colors"
